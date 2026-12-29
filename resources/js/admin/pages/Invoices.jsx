@@ -351,6 +351,16 @@ export default function Invoices() {
                                         </td>
                                         <td className="px-6 py-4">
                                             <div className="flex items-center justify-end gap-2">
+                                                <a
+                                                    href={`/admin/invoices/${invoice.id}/print`}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="inline-flex size-9 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700"
+                                                    title="Cetak"
+                                                    aria-label={`Cetak ${invoice.kode_invoice}`}
+                                                >
+                                                    <Icon name="printer" className="size-4" />
+                                                </a>
                                                 <button
                                                     type="button"
                                                     onClick={() => setDetail(invoice)}
@@ -687,14 +697,23 @@ export default function Invoices() {
                             </span>
                         </div>
 
-                        <div className="mt-6 flex justify-end">
+                        <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
                             <button
                                 type="button"
                                 onClick={() => setDetail(null)}
-                                className="rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-bold text-slate-600 transition hover:bg-slate-50"
+                                className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-bold text-slate-600 transition hover:bg-slate-50"
                             >
                                 Tutup
                             </button>
+                            <a
+                                href={`/admin/invoices/${detail.id}/print`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand-600 to-brand-700 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-brand-600/25 transition hover:from-brand-700 hover:to-brand-800"
+                            >
+                                <Icon name="printer" className="size-4" />
+                                Cetak Invoice
+                            </a>
                         </div>
                     </>
                 )}

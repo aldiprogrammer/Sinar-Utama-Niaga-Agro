@@ -10,6 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 
 class InvoiceController extends Controller
 {
@@ -107,6 +108,16 @@ class InvoiceController extends Controller
         $invoice->load(['customer', 'items']);
 
         return response()->json(['invoice' => $invoice]);
+    }
+
+    /**
+     * Halaman cetak invoice (format kertas dot matrix Epson 21cm x 14cm).
+     */
+    public function cetak(Invoice $invoice): View
+    {
+        $invoice->load(['customer', 'items.produk']);
+
+        return view('admin.invoice-print', ['invoice' => $invoice]);
     }
 
     /**

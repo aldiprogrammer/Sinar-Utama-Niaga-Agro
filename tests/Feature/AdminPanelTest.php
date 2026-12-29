@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Customer;
+use App\Models\Invoice;
 use App\Models\Kategori;
 use App\Models\Produk;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -402,5 +403,51 @@ class AdminPanelTest extends TestCase
                 'items.0.id_produk',
                 'items.0.qty',
             ]);
+    }
+
+    public function test_invoice_print_page_renders_dot_matrix_layout(): void
+    {
+        $kategori = Kategori::create(['kategori' => 'Pupuk']);
+        $customer = Customer::create(['nama' => 'Budi', 'alamat' => 'Medan', 'nohp' => '0812']);
+
+        $produk = Produk::create([
+            'kode_produk' => 'PRD-0001',
+            'tanggal_masuk' => '2026-12-29',
+            'nama_produk' => 'Rex Grow Urea',
+            'satuan' => 'Karung',
+            'id_kategori' => (string) $kategori->id,
+            'stok' => '20',
+            'harga_beli' => '100000',
+            'harga_jual' => '120000',
+        ]);
+
+        $invoice = Invoice::create([
+            'kode_invoice' => 'INV-0001',
+            'id_customer' => (string) $customer->id,
+            'total_harga' => '240000',
+            'tanggal' => '2026-12-29',
+        ]);
+
+        $invoice->items()->create([
+            'kode_invoice' => 'INV-0001',
+            'id_produk' => (string) $produk->id,
+            'id_customer' => (string) $customer->id,
+            'nama_produk' => 'Rex Grow Urea',
+            'qty' => '2',
+            'harga' => '120000',
+            'total_harga' => '240000',
+            'tanggal' => '2026-12-29',
+        ]);
+
+        $this->get("/admin/invoices/{$invoice->id}/print")
+            ->assertOk()
+            ->assertSee('@page', false)
+            ->assertSee('21cm 14cm', false)
+            ->assertSee('INV-0001')
+            ->assertSee('Budi')
+            ->assertSee('Rex Grow Urea')
+            ->assertSee('Karung')
+            ->assertSee('240.000')
+            ->assertSee('Cetak');
     }
 }

@@ -504,13 +504,30 @@
                     ];
                 @endphp
 
-                <div class="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                <div class="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($gallery as $item)
-                        <figure class="group relative overflow-hidden rounded-3xl border border-brand-100 bg-brand-50 shadow-sm">
-                            <img src="{{ asset('images/gallery-placeholder.svg') }}" alt="{{ $item['title'] }}" class="h-60 w-full object-cover transition duration-500 group-hover:scale-105">
-                            <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-brand-950/90 via-brand-950/60 to-transparent p-5 pt-16 text-white">
-                                <p class="text-base font-bold">{{ $item['title'] }}</p>
-                                <p class="mt-1 text-sm text-brand-100/90">{{ $item['caption'] }}</p>
+                        <figure class="group relative overflow-hidden rounded-[1.75rem] border border-brand-100/80 bg-brand-950 shadow-[0_2px_18px_-6px_rgba(5,46,21,0.12)] transition-all duration-300 hover:-translate-y-1.5 hover:border-brand-300 hover:shadow-[0_24px_48px_-16px_rgba(5,46,21,0.28)]">
+                            <div class="relative aspect-[4/3] overflow-hidden">
+                                <img src="{{ asset('images/gallery-placeholder.svg') }}" alt="{{ $item['title'] }}" class="size-full object-cover transition duration-700 ease-out group-hover:scale-110" loading="lazy">
+                                <div class="absolute inset-0 bg-gradient-to-t from-brand-950 via-brand-950/55 to-brand-950/5 transition duration-500 group-hover:from-brand-950 group-hover:via-brand-950/70"></div>
+                            </div>
+
+                            <span class="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/15 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-white backdrop-blur-md">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+                                    <path d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z"/>
+                                </svg>
+                                Galeri {{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}
+                            </span>
+
+                            <a href="{{ asset('images/gallery-placeholder.svg') }}" target="_blank" rel="noopener noreferrer" class="absolute right-4 top-4 inline-flex size-10 translate-y-1 items-center justify-center rounded-full border border-white/25 bg-white/15 text-white opacity-0 backdrop-blur-md transition duration-300 hover:bg-lime-400 hover:text-brand-950 group-hover:translate-y-0 group-hover:opacity-100" aria-label="Lihat foto {{ $item['title'] }}">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true">
+                                    <path d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/>
+                                </svg>
+                            </a>
+
+                            <figcaption class="absolute inset-x-0 bottom-0 p-5 text-white sm:p-6">
+                                <p class="text-base font-bold leading-snug sm:text-lg">{{ $item['title'] }}</p>
+                                <p class="mt-1 max-h-0 overflow-hidden text-sm leading-relaxed text-brand-100/90 opacity-0 transition-all duration-300 group-hover:mt-2 group-hover:max-h-16 group-hover:opacity-100">{{ $item['caption'] }}</p>
                             </figcaption>
                         </figure>
                     @endforeach

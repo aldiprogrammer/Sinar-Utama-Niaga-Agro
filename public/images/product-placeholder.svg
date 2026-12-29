@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" role="img" aria-label="Foto produk default">
+    <defs>
+        <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ecfdf5"/>
+            <stop offset="100%" stop-color="#d1fae5"/>
+        </linearGradient>
+        <linearGradient id="leaf" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0%" stop-color="#16a34a"/>
+            <stop offset="100%" stop-color="#4ade80"/>
+        </linearGradient>
+    </defs>
+    <rect width="640" height="480" fill="url(#bg)"/>
+    <circle cx="320" cy="210" r="130" fill="#ffffff" opacity="0.7"/>
+    <circle cx="320" cy="210" r="104" fill="#ecfdf5"/>
+    <path d="M320 150c46 20 68 52 68 92-38 4-66-12-68-92z" fill="url(#leaf)"/>
+    <path d="M320 176c-42 8-66 34-70 70 34 8 60-4 70-70z" fill="#22c55e" opacity="0.85"/>
+    <path d="M320 168v96" stroke="#15803d" stroke-width="8" stroke-linecap="round"/>
+    <text x="320" y="374" text-anchor="middle" font-family="Instrument Sans, Arial, sans-serif" font-size="24" font-weight="600" fill="#15803d">Foto Produk Default</text>
+    <text x="320" y="404" text-anchor="middle" font-family="Instrument Sans, Arial, sans-serif" font-size="16" fill="#65a30d">Sinar Utama Niaga Agro</text>
+</svg>

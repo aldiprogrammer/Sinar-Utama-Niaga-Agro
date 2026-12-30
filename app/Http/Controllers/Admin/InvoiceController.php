@@ -4,12 +4,15 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
+use App\Models\Ekspedisi;
 use App\Models\Invoice;
 use App\Models\Produk;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class InvoiceController extends Controller
@@ -22,11 +25,12 @@ class InvoiceController extends Controller
         $search = $request->string('search')->trim()->value();
 
         $invoices = Invoice::query()
-            ->with(['customer', 'items'])
+            ->with(['customer', 'ekspedisi', 'items'])
             ->when($search !== '', function ($query) use ($search): void {
                 $query->where(function ($query) use ($search): void {
                     $query->where('kode_invoice', 'like', "%{$search}%")
-                        ->orWhereHas('customer', fn ($query) => $query->where('nama', 'like', "%{$search}%"));
+                        ->orWhereHas('customer', fn ($query) => $query->where('nama', 'like', "%{$search}%"))
+                        ->orWhereHas('ekspedisi', fn ($query) => $query->where('nama_ekspedisi', 'like', "%{$search}%"));
                 });
             })
             ->latest()
@@ -45,12 +49,17 @@ class InvoiceController extends Controller
             'invoice' => [
                 'kode_invoice' => $this->suggestKodeInvoice(),
                 'id_customer' => '',
+                'id_ekspedisi' => '',
                 'tanggal' => now()->toDateString(),
+                'status_pembayaran' => 'Lunas',
+                'termin' => 'Cash',
+                'due_date' => null,
                 'items' => [
                     ['id_produk' => '', 'qty' => '1'],
                 ],
             ],
             'customers' => Customer::orderBy('nama')->get(),
+            'ekspedisis' => Ekspedisi::orderBy('nama_ekspedisi')->get(),
             'produks' => Produk::with('kategori')->orderBy('nama_produk')->get(),
         ]);
     }
@@ -61,6 +70,19 @@ class InvoiceController extends Controller
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate($this->rules());
+
+        if ($validated['status_pembayaran'] === 'Hutang') {
+            $validated['termin'] = '30 Hari';
+            $validated['due_date'] = Carbon::parse($validated['tanggal'])->addDays(30)->toDateString();
+        } else {
+            if (! in_array($validated['termin'], ['Cash', 'Transfer'], true)) {
+                throw ValidationException::withMessages([
+                    'termin' => 'Termin untuk pembayaran lunas harus Cash atau Transfer.',
+                ]);
+            }
+
+            $validated['due_date'] = null;
+        }
 
         $invoice = DB::transaction(function () use ($validated): Invoice {
             $items = collect($validated['items'])->map(function (array $item) use ($validated): array {
@@ -83,8 +105,12 @@ class InvoiceController extends Controller
             $invoice = Invoice::create([
                 'kode_invoice' => $validated['kode_invoice'],
                 'id_customer' => (string) $validated['id_customer'],
+                'id_ekspedisi' => isset($validated['id_ekspedisi']) ? (string) $validated['id_ekspedisi'] : null,
                 'total_harga' => (string) $items->sum(fn (array $item): int => (int) $item['total_harga']),
                 'tanggal' => $validated['tanggal'],
+                'status_pembayaran' => $validated['status_pembayaran'],
+                'termin' => $validated['termin'],
+                'due_date' => $validated['due_date'],
             ]);
 
             $invoice->items()->createMany($items->all());
@@ -92,7 +118,7 @@ class InvoiceController extends Controller
             return $invoice;
         });
 
-        $invoice->load(['customer', 'items']);
+        $invoice->load(['customer', 'ekspedisi', 'items']);
 
         return response()->json([
             'message' => 'Invoice berhasil dibuat.',
@@ -105,7 +131,7 @@ class InvoiceController extends Controller
      */
     public function show(Invoice $invoice): JsonResponse
     {
-        $invoice->load(['customer', 'items']);
+        $invoice->load(['customer', 'ekspedisi', 'items']);
 
         return response()->json(['invoice' => $invoice]);
     }
@@ -115,7 +141,7 @@ class InvoiceController extends Controller
      */
     public function cetak(Invoice $invoice): View
     {
-        $invoice->load(['customer', 'items.produk']);
+        $invoice->load(['customer', 'ekspedisi', 'items.produk']);
 
         return view('admin.invoice-print', ['invoice' => $invoice]);
     }
@@ -143,7 +169,10 @@ class InvoiceController extends Controller
         return [
             'kode_invoice' => ['required', 'string', 'max:50', Rule::unique('invoices', 'kode_invoice')],
             'id_customer' => ['required', Rule::exists('customers', 'id')],
+            'id_ekspedisi' => ['nullable', Rule::exists('ekspedisis', 'id')],
             'tanggal' => ['required', 'date'],
+            'status_pembayaran' => ['required', Rule::in(['Lunas', 'Hutang'])],
+            'termin' => ['required', 'string', 'max:50'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.id_produk' => ['required', Rule::exists('produks', 'id')],
             'items.*.qty' => ['required', 'integer', 'min:1'],

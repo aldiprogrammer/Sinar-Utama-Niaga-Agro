@@ -2,8 +2,11 @@
 
 use App\Http\Controllers\Admin\CustomerController as AdminCustomerController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\EkspedisiController as AdminEkspedisiController;
 use App\Http\Controllers\Admin\InvoiceController as AdminInvoiceController;
+use App\Http\Controllers\Admin\JabatanController as AdminJabatanController;
 use App\Http\Controllers\Admin\KategoriController as AdminKategoriController;
+use App\Http\Controllers\Admin\PegawaiController as AdminPegawaiController;
 use App\Http\Controllers\Admin\ProdukController as AdminProdukController;
 use App\Http\Controllers\ProductController;
 use Illuminate\Support\Facades\Route;
@@ -20,6 +23,18 @@ Route::prefix('admin')->name('api.admin.')->group(function (): void {
     Route::get('kategoris/create', [AdminKategoriController::class, 'create'])->name('kategoris.create');
     Route::get('kategoris/{kategori}/edit', [AdminKategoriController::class, 'edit'])->name('kategoris.edit');
     Route::apiResource('kategoris', AdminKategoriController::class);
+
+    Route::get('ekspedisis/create', [AdminEkspedisiController::class, 'create'])->name('ekspedisis.create');
+    Route::get('ekspedisis/{ekspedisi}/edit', [AdminEkspedisiController::class, 'edit'])->name('ekspedisis.edit');
+    Route::apiResource('ekspedisis', AdminEkspedisiController::class);
+
+    Route::get('jabatans/create', [AdminJabatanController::class, 'create'])->name('jabatans.create');
+    Route::get('jabatans/{jabatan}/edit', [AdminJabatanController::class, 'edit'])->name('jabatans.edit');
+    Route::apiResource('jabatans', AdminJabatanController::class);
+
+    Route::get('pegawais/create', [AdminPegawaiController::class, 'create'])->name('pegawais.create');
+    Route::get('pegawais/{pegawai}/edit', [AdminPegawaiController::class, 'edit'])->name('pegawais.edit');
+    Route::apiResource('pegawais', AdminPegawaiController::class);
 
     Route::get('customers/create', [AdminCustomerController::class, 'create'])->name('customers.create');
     Route::get('customers/{customer}/edit', [AdminCustomerController::class, 'edit'])->name('customers.edit');

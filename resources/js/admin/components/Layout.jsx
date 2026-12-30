@@ -6,6 +6,9 @@ const MENUS = [
     { to: '/', label: 'Dashboard', icon: 'dashboard', end: true },
     { to: '/produks', label: 'Produk', icon: 'box' },
     { to: '/kategoris', label: 'Kategori Produk', icon: 'tag' },
+    { to: '/ekspedisis', label: 'Ekspedisi', icon: 'truck' },
+    { to: '/jabatans', label: 'Jabatan', icon: 'briefcase' },
+    { to: '/pegawais', label: 'Pegawai', icon: 'user' },
     { to: '/customers', label: 'Customer', icon: 'users' },
     { to: '/invoices', label: 'Invoice', icon: 'receipt' },
 ];
@@ -16,6 +19,15 @@ function getPageMeta(pathname) {
     }
     if (pathname.startsWith('/kategoris')) {
         return { title: 'Kategori Produk', subtitle: 'Kelola kategori produk' };
+    }
+    if (pathname.startsWith('/ekspedisis')) {
+        return { title: 'Ekspedisi', subtitle: 'Kelola data ekspedisi pengiriman' };
+    }
+    if (pathname.startsWith('/jabatans')) {
+        return { title: 'Jabatan', subtitle: 'Kelola data master jabatan' };
+    }
+    if (pathname.startsWith('/pegawais')) {
+        return { title: 'Pegawai', subtitle: 'Kelola data pegawai' };
     }
     if (pathname.startsWith('/customers')) {
         return { title: 'Customer', subtitle: 'Kelola data customer' };

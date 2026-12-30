@@ -34,6 +34,22 @@ function formatDate(value) {
     });
 }
 
+function addDaysString(value, days) {
+    if (!value) {
+        return '';
+    }
+
+    const date = new Date(`${value}T00:00:00`);
+
+    if (Number.isNaN(date.getTime())) {
+        return '';
+    }
+
+    date.setDate(date.getDate() + days);
+
+    return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+
 function emptyItem() {
     return { id_produk: '', qty: '1' };
 }
@@ -42,7 +58,10 @@ function emptyForm() {
     return {
         kode_invoice: '',
         id_customer: '',
+        id_ekspedisi: '',
         tanggal: todayString(),
+        status_pembayaran: 'Lunas',
+        termin: 'Cash',
         items: [emptyItem()],
     };
 }
@@ -57,6 +76,7 @@ export default function Invoices() {
     const [flash, setFlash] = useState(null);
 
     const [customers, setCustomers] = useState([]);
+    const [ekspedisis, setEkspedisis] = useState([]);
     const [produks, setProduks] = useState([]);
     const [modalOpen, setModalOpen] = useState(false);
     const [form, setForm] = useState(emptyForm);
@@ -119,11 +139,15 @@ export default function Invoices() {
             const payload = await apiRequest('/invoices/create');
 
             setCustomers(payload.customers ?? []);
+            setEkspedisis(payload.ekspedisis ?? []);
             setProduks(payload.produks ?? []);
             setForm({
                 kode_invoice: payload.invoice?.kode_invoice ?? '',
                 id_customer: '',
+                id_ekspedisi: payload.invoice?.id_ekspedisi ?? '',
                 tanggal: payload.invoice?.tanggal ?? todayString(),
+                status_pembayaran: payload.invoice?.status_pembayaran ?? 'Lunas',
+                termin: payload.invoice?.termin ?? 'Cash',
                 items:
                     payload.invoice?.items?.length > 0
                         ? payload.invoice.items.map((item) => ({
@@ -177,7 +201,10 @@ export default function Invoices() {
                 body: {
                     kode_invoice: form.kode_invoice.trim(),
                     id_customer: form.id_customer,
+                    id_ekspedisi: form.id_ekspedisi || null,
                     tanggal: form.tanggal,
+                    status_pembayaran: form.status_pembayaran,
+                    termin: form.status_pembayaran === 'Hutang' ? '30 Hari' : form.termin,
                     items: form.items.map((item) => ({
                         id_produk: item.id_produk,
                         qty: item.qty,
@@ -301,19 +328,20 @@ export default function Invoices() {
                                 <th className="px-6 py-3.5 font-bold">Customer</th>
                                 <th className="px-6 py-3.5 font-bold">Item</th>
                                 <th className="px-6 py-3.5 font-bold">Total Harga</th>
+                                <th className="px-6 py-3.5 font-bold">Status</th>
                                 <th className="px-6 py-3.5 text-right font-bold">Aksi</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
                             {loading ? (
                                 <tr>
-                                    <td colSpan={7} className="px-6 py-14 text-center text-sm text-slate-500">
+                                    <td colSpan={8} className="px-6 py-14 text-center text-sm text-slate-500">
                                         Memuat data...
                                     </td>
                                 </tr>
                             ) : invoices.length === 0 ? (
                                 <tr>
-                                    <td colSpan={7} className="px-6 py-14 text-center">
+                                    <td colSpan={8} className="px-6 py-14 text-center">
                                         <p className="text-sm font-semibold text-slate-600">Belum ada data invoice.</p>
                                         <p className="mt-1 text-xs text-slate-400">
                                             Klik tombol &quot;Buat Invoice&quot; untuk membuat invoice baru.
@@ -340,6 +368,11 @@ export default function Invoices() {
                                             {invoice.customer?.nohp && (
                                                 <p className="mt-0.5 text-xs text-slate-500">{invoice.customer.nohp}</p>
                                             )}
+                                            {invoice.ekspedisi && (
+                                                <p className="mt-1 text-xs text-slate-500">
+                                                    Ekspedisi: {invoice.ekspedisi.nama_ekspedisi}
+                                                </p>
+                                            )}
                                         </td>
                                         <td className="px-6 py-4">
                                             <span className="inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">
@@ -348,6 +381,21 @@ export default function Invoices() {
                                         </td>
                                         <td className="px-6 py-4 font-bold text-brand-700">
                                             {formatRupiah(invoice.total_harga)}
+                                        </td>
+                                        <td className="px-6 py-4">
+                                            <span
+                                                className={`inline-flex rounded-full px-3 py-1 text-xs font-bold ${
+                                                    invoice.status_pembayaran === 'Hutang'
+                                                        ? 'bg-amber-100 text-amber-700'
+                                                        : 'bg-emerald-100 text-emerald-700'
+                                                }`}
+                                            >
+                                                {invoice.status_pembayaran ?? 'Lunas'}
+                                            </span>
+                                            <p className="mt-1 text-xs text-slate-500">
+                                                {invoice.termin ?? '-'}
+                                                {invoice.due_date ? ` · Jatuh tempo ${formatDate(invoice.due_date)}` : ''}
+                                            </p>
                                         </td>
                                         <td className="px-6 py-4">
                                             <div className="flex items-center justify-end gap-2">
@@ -481,6 +529,115 @@ export default function Invoices() {
                                 </p>
                             )}
                         </div>
+
+                        <div className="sm:col-span-2">
+                            <label htmlFor="id_ekspedisi" className={labelClass}>
+                                Pilih Ekspedisi
+                            </label>
+                            <select
+                                id="id_ekspedisi"
+                                name="id_ekspedisi"
+                                value={form.id_ekspedisi}
+                                onChange={(event) =>
+                                    setForm((prev) => ({ ...prev, id_ekspedisi: event.target.value }))
+                                }
+                                className={inputClass}
+                            >
+                                <option value="">Tanpa ekspedisi</option>
+                                {ekspedisis.map((ekspedisi) => (
+                                    <option key={ekspedisi.id} value={String(ekspedisi.id)}>
+                                        {ekspedisi.nama_ekspedisi} — {ekspedisi.nohp}
+                                    </option>
+                                ))}
+                            </select>
+                            {errors.id_ekspedisi && (
+                                <p className="mt-1.5 text-xs font-medium text-red-600">{errors.id_ekspedisi[0]}</p>
+                            )}
+                            {!optionsLoading && ekspedisis.length === 0 && (
+                                <p className="mt-2 text-xs text-amber-600">
+                                    Belum ada ekspedisi. Tambahkan ekspedisi terlebih dahulu.
+                                </p>
+                            )}
+                        </div>
+
+                        <div>
+                            <label htmlFor="status_pembayaran" className={labelClass}>
+                                Status Pembayaran
+                            </label>
+                            <select
+                                id="status_pembayaran"
+                                name="status_pembayaran"
+                                value={form.status_pembayaran}
+                                onChange={(event) => {
+                                    const status = event.target.value;
+                                    setForm((prev) => ({
+                                        ...prev,
+                                        status_pembayaran: status,
+                                        termin: status === 'Hutang' ? '30 Hari' : 'Cash',
+                                    }));
+                                }}
+                                required
+                                className={inputClass}
+                            >
+                                <option value="Lunas">Lunas</option>
+                                <option value="Hutang">Hutang</option>
+                            </select>
+                            {errors.status_pembayaran && (
+                                <p className="mt-1.5 text-xs font-medium text-red-600">{errors.status_pembayaran[0]}</p>
+                            )}
+                        </div>
+
+                        <div>
+                            <label htmlFor="termin" className={labelClass}>
+                                Termin
+                            </label>
+                            {form.status_pembayaran === 'Hutang' ? (
+                                <input
+                                    id="termin"
+                                    name="termin"
+                                    type="text"
+                                    value="30 Hari"
+                                    readOnly
+                                    className={`${inputClass} cursor-not-allowed bg-slate-100 text-slate-600`}
+                                />
+                            ) : (
+                                <select
+                                    id="termin"
+                                    name="termin"
+                                    value={form.termin}
+                                    onChange={(event) =>
+                                        setForm((prev) => ({ ...prev, termin: event.target.value }))
+                                    }
+                                    required
+                                    className={inputClass}
+                                >
+                                    <option value="Cash">Cash</option>
+                                    <option value="Transfer">Transfer</option>
+                                </select>
+                            )}
+                            {errors.termin && (
+                                <p className="mt-1.5 text-xs font-medium text-red-600">{errors.termin[0]}</p>
+                            )}
+                        </div>
+
+                        {form.status_pembayaran === 'Hutang' && (
+                            <div className="sm:col-span-2">
+                                <label htmlFor="due_date" className={labelClass}>
+                                    Due Date
+                                </label>
+                                <input
+                                    id="due_date"
+                                    name="due_date"
+                                    type="text"
+                                    value={formatDate(addDaysString(form.tanggal, 30))}
+                                    readOnly
+                                    className={`${inputClass} cursor-not-allowed bg-slate-100 text-slate-600`}
+                                />
+                                <p className="mt-1.5 text-xs text-slate-500">
+                                    30 hari setelah tanggal invoice ({formatDate(form.tanggal)}).
+                                </p>
+                            </div>
+                        )}
                     </div>
 
                     <div className="mt-7">
@@ -656,6 +813,17 @@ export default function Invoices() {
                             </div>
                             <div className="sm:text-right">
                                 <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                                    Ekspedisi
+                                </p>
+                                <p className="mt-1 text-sm font-bold text-slate-900">
+                                    {detail.ekspedisi?.nama_ekspedisi ?? '-'}
+                                </p>
+                                {detail.ekspedisi?.nohp && (
+                                    <p className="mt-0.5 text-xs text-slate-500">{detail.ekspedisi.nohp}</p>
+                                )}
+                            </div>
+                            <div className="sm:text-right">
+                                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                                     Kode Invoice
                                 </p>
                                 <p className="mt-1 text-sm font-bold text-brand-700">{detail.kode_invoice}</p>
@@ -688,6 +856,31 @@ export default function Invoices() {
                                     ))}
                                 </tbody>
                             </table>
+                        </div>
+
+                        <div className="mt-5 grid gap-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:grid-cols-3">
+                            <div>
+                                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                                    Status Pembayaran
+                                </p>
+                                <p className="mt-1 text-sm font-bold text-slate-900">
+                                    {detail.status_pembayaran ?? 'Lunas'}
+                                </p>
+                            </div>
+                            <div>
+                                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                                    Termin
+                                </p>
+                                <p className="mt-1 text-sm font-bold text-slate-900">{detail.termin ?? '-'}</p>
+                            </div>
+                            <div>
+                                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                                    Due Date
+                                </p>
+                                <p className="mt-1 text-sm font-bold text-slate-900">
+                                    {detail.due_date ? formatDate(detail.due_date) : '-'}
+                                </p>
+                            </div>
                         </div>
 
                         <div className="mt-5 flex items-center justify-between rounded-2xl bg-brand-50 px-5 py-4">

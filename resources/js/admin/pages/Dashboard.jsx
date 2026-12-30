@@ -14,21 +14,22 @@ const STAT_CARDS = [
     {
         key: 'total_kategori',
         label: 'Kategori Produk',
-        gradient: 'from-emerald-500 to-teal-600',
+        gradient: 'from-brand-500 to-emerald-600',
         icon: 'tag',
         description: () => 'Kategori aktif terdaftar',
     },
     {
         key: 'total_customer',
         label: 'Customer',
-        gradient: 'from-lime-500 to-green-600',
+        gradient: 'from-sun-400 to-amber-500',
         icon: 'users',
+        iconClass: 'text-brand-950',
         description: () => 'Customer terdaftar',
     },
     {
         key: 'total_invoice',
         label: 'Total Invoice',
-        gradient: 'from-teal-500 to-emerald-700',
+        gradient: 'from-brand-800 to-brand-600',
         icon: 'money',
         description: (stats) => `${formatRupiah(stats.nilai_stok)} nilai stok`,
     },
@@ -97,7 +98,7 @@ export default function Dashboard() {
                                 </p>
                             </div>
                             <span
-                                className={`flex size-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${card.gradient} text-white shadow-lg shadow-brand-900/15`}
+                                className={`flex size-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${card.gradient} ${card.iconClass ?? 'text-white'} shadow-lg shadow-brand-900/15`}
                             >
                                 <Icon name={card.icon} className="size-6" />
                             </span>
@@ -179,7 +180,7 @@ export default function Dashboard() {
                             <h2 className="text-base font-bold text-slate-900">Stok Menipis</h2>
                             <p className="mt-0.5 text-xs text-slate-500">Produk dengan stok &le; 10</p>
                         </div>
-                        <span className="flex size-10 items-center justify-center rounded-2xl bg-amber-50 text-amber-600">
+                        <span className="flex size-10 items-center justify-center rounded-2xl bg-sun-50 text-sun-600">
                             <Icon name="warning" className="size-5" />
                         </span>
                     </div>

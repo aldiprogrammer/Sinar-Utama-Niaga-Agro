@@ -54,9 +54,9 @@ document.addEventListener('DOMContentLoaded', () => {
             dots.forEach((dot, dotIndex) => {
                 const isActive = dotIndex === currentSlide;
 
-                dot.classList.toggle('border-lime-400/60', isActive);
-                dot.classList.toggle('bg-lime-400/15', isActive);
-                dot.classList.toggle('text-lime-200', isActive);
+                dot.classList.toggle('border-sun-400/60', isActive);
+                dot.classList.toggle('bg-sun-400/15', isActive);
+                dot.classList.toggle('text-sun-200', isActive);
                 dot.classList.toggle('border-white/20', !isActive);
                 dot.classList.toggle('bg-white/5', !isActive);
                 dot.classList.toggle('text-white/70', !isActive);

@@ -79,13 +79,13 @@
             <div class="relative z-10 mx-auto flex min-h-[720px] max-w-7xl flex-col justify-center px-4 py-20 sm:px-6 lg:min-h-[780px] lg:px-8">
                 <div class="max-w-3xl">
                     {{-- <span class="inline-flex items-center gap-2 rounded-full border border-brand-400/30 bg-brand-400/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-brand-200 backdrop-blur">
-                        <span class="size-1.5 rounded-full bg-lime-400"></span>
+                        <span class="size-1.5 rounded-full bg-sun-400"></span>
                         Mitra Tani Terpercaya Sejak 2014
                     </span> --}}
 
                     <h1 class="mt-6 text-4xl font-bold leading-[1.1] tracking-tight drop-shadow-lg sm:text-5xl lg:text-6xl">
                         Jaga Panen Anda,
-                        <span class="block bg-gradient-to-r from-lime-300 to-brand-300 bg-clip-text text-transparent">Dari Hama dan Penyakit Tanaman</span>
+                        <span class="block bg-gradient-to-r from-sun-300 to-brand-300 bg-clip-text text-transparent">Dari Hama dan Penyakit Tanaman</span>
                     </h1>
 
                     <p class="mt-6 max-w-2xl text-base leading-relaxed text-brand-100 sm:text-lg">
@@ -93,7 +93,7 @@
                     </p>
 
                     <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-                        <a href="#produk" class="inline-flex items-center justify-center gap-2 rounded-full bg-lime-400 px-7 py-3.5 text-sm font-bold text-brand-950 shadow-xl shadow-lime-400/20 transition hover:bg-lime-300">
+                        <a href="#produk" class="inline-flex items-center justify-center gap-2 rounded-full bg-sun-400 px-7 py-3.5 text-sm font-bold text-brand-950 shadow-xl shadow-sun-400/20 transition hover:bg-sun-300">
                             Lihat Produk
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-4" aria-hidden="true">
                                 <path fill-rule="evenodd" d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z" clip-rule="evenodd"/>
@@ -149,13 +149,13 @@
                         @foreach (['Sawit', 'Cabai', 'Tomat', 'Padi', 'Jagung', 'Karet', 'Kakao', 'Bawang Merah', 'Kentang', 'Semangka'] as $komoditas)
                             <span class="flex items-center gap-10 whitespace-nowrap">
                                 {{ $komoditas }}
-                                <span class="size-1.5 rounded-full bg-lime-400/70"></span>
+                                <span class="size-1.5 rounded-full bg-sun-400/70"></span>
                             </span>
                         @endforeach
                         @foreach (['Sawit', 'Cabai', 'Tomat', 'Padi', 'Jagung', 'Karet', 'Kakao', 'Bawang Merah', 'Kentang', 'Semangka'] as $komoditas)
                             <span class="flex items-center gap-10 whitespace-nowrap">
                                 {{ $komoditas }}
-                                <span class="size-1.5 rounded-full bg-lime-400/70"></span>
+                                <span class="size-1.5 rounded-full bg-sun-400/70"></span>
                             </span>
                         @endforeach
                     </div>
@@ -168,10 +168,10 @@
             <div class="mx-auto grid max-w-7xl items-center gap-14 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
                 <div class="relative">
                     <div class="overflow-hidden rounded-[2rem] border border-brand-100 bg-brand-50 shadow-xl shadow-brand-900/5">
-                        <img src="{{ asset('images/gallery-placeholder.svg') }}" alt="Tim Sinar Utama Niaga Agro di lahan pertanian" class="h-80 w-full object-cover sm:h-[26rem]">
+                        <img src="{{ asset('images/abaout.webp') }}" alt="Tim Sinar Utama Niaga Agro di lahan pertanian" class="h-80 w-full object-cover sm:h-[26rem]">
                     </div>
                     <div class="absolute -bottom-6 left-6 right-6 rounded-2xl bg-brand-800 p-5 text-white shadow-2xl shadow-brand-900/20 sm:right-auto sm:w-72">
-                        <p class="text-4xl font-bold text-lime-300">10+</p>
+                        <p class="text-4xl font-bold text-sun-300">10+</p>
                         <p class="mt-1 text-sm font-medium text-brand-100">Tahun mendampingi petani meningkatkan hasil panen</p>
                     </div>
                 </div>
@@ -436,13 +436,13 @@
                     @foreach ($products as $product)
                         <article class="product-card group relative flex flex-col overflow-hidden rounded-[1.75rem] border border-brand-100/80 bg-white shadow-[0_2px_18px_-6px_rgba(5,46,21,0.10)] transition-all duration-300 hover:-translate-y-1.5 hover:border-brand-300 hover:shadow-[0_24px_48px_-16px_rgba(5,46,21,0.22)]" data-category="{{ $product['category'] }}">
                             <div class="relative overflow-hidden bg-gradient-to-br from-brand-50 via-white to-brand-100/70">
-                                <div class="pointer-events-none absolute -right-10 -top-10 size-36 rounded-full bg-brand-200/50 blur-2xl transition duration-500 group-hover:bg-lime-200/60"></div>
+                                <div class="pointer-events-none absolute -right-10 -top-10 size-36 rounded-full bg-brand-200/50 blur-2xl transition duration-500 group-hover:bg-sun-200/60"></div>
                                 <div class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-white/70 to-transparent"></div>
 
                                 <img src="{{ asset($product['image']) }}" alt="Foto produk {{ $product['name'] }}" class="relative z-10 h-60 w-full object-contain p-4 transition duration-500 ease-out group-hover:scale-[1.06]" loading="lazy">
 
                                 <span class="absolute left-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-brand-700 to-brand-600 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-white shadow-lg shadow-brand-900/15">
-                                    <span class="size-1.5 rounded-full bg-lime-300"></span>
+                                    <span class="size-1.5 rounded-full bg-sun-300"></span>
                                     {{ $product['category'] }}
                                 </span>
 
@@ -519,7 +519,7 @@
                                 Galeri {{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}
                             </span>
 
-                            <a href="{{ asset('images/gallery-placeholder.svg') }}" target="_blank" rel="noopener noreferrer" class="absolute right-4 top-4 inline-flex size-10 translate-y-1 items-center justify-center rounded-full border border-white/25 bg-white/15 text-white opacity-0 backdrop-blur-md transition duration-300 hover:bg-lime-400 hover:text-brand-950 group-hover:translate-y-0 group-hover:opacity-100" aria-label="Lihat foto {{ $item['title'] }}">
+                            <a href="{{ asset('images/gallery-placeholder.svg') }}" target="_blank" rel="noopener noreferrer" class="absolute right-4 top-4 inline-flex size-10 translate-y-1 items-center justify-center rounded-full border border-white/25 bg-white/15 text-white opacity-0 backdrop-blur-md transition duration-300 hover:bg-sun-400 hover:text-brand-950 group-hover:translate-y-0 group-hover:opacity-100" aria-label="Lihat foto {{ $item['title'] }}">
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true">
                                     <path d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/>
                                 </svg>
@@ -539,13 +539,13 @@
         <section class="bg-white pb-20 sm:pb-24">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div class="relative overflow-hidden rounded-[2rem] bg-gradient-to-r from-brand-800 to-brand-600 px-6 py-12 text-white shadow-2xl shadow-brand-900/20 sm:px-12 sm:py-14">
-                    <div class="pointer-events-none absolute -right-16 -top-16 size-64 rounded-full bg-lime-400/20 blur-3xl"></div>
+                    <div class="pointer-events-none absolute -right-16 -top-16 size-64 rounded-full bg-sun-400/20 blur-3xl"></div>
                     <div class="relative flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
                         <div class="max-w-2xl">
                             <h2 class="text-2xl font-bold tracking-tight sm:text-3xl">Butuh Rekomendasi Produk untuk Tanaman Anda?</h2>
                             <p class="mt-3 text-base leading-relaxed text-brand-100">Ceritakan kondisi lahan dan gejala pada tanaman Anda. Tim kami siap memberikan konsultasi serta rekomendasi penanganan yang tepat.</p>
                         </div>
-                        <a href="#kontak" class="inline-flex shrink-0 items-center gap-2 rounded-full bg-lime-400 px-7 py-3.5 text-sm font-bold text-brand-950 shadow-xl shadow-black/10 transition hover:bg-lime-300">
+                        <a href="#kontak" class="inline-flex shrink-0 items-center gap-2 rounded-full bg-sun-400 px-7 py-3.5 text-sm font-bold text-brand-950 shadow-xl shadow-black/10 transition hover:bg-sun-300">
                             Hubungi Kami Sekarang
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-4" aria-hidden="true">
                                 <path fill-rule="evenodd" d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z" clip-rule="evenodd"/>
@@ -640,11 +640,11 @@
             <div>
                 <h3 class="text-sm font-bold uppercase tracking-wider text-white">Navigasi</h3>
                 <ul class="mt-5 space-y-3 text-sm">
-                    <li><a href="#home" class="text-brand-200/80 transition hover:text-lime-300">Home</a></li>
-                    <li><a href="#about" class="text-brand-200/80 transition hover:text-lime-300">About</a></li>
-                    <li><a href="#produk" class="text-brand-200/80 transition hover:text-lime-300">Produk</a></li>
-                    <li><a href="#galeri" class="text-brand-200/80 transition hover:text-lime-300">Galeri</a></li>
-                    <li><a href="#kontak" class="text-brand-200/80 transition hover:text-lime-300">Kontak</a></li>
+                    <li><a href="#home" class="text-brand-200/80 transition hover:text-sun-300">Home</a></li>
+                    <li><a href="#about" class="text-brand-200/80 transition hover:text-sun-300">About</a></li>
+                    <li><a href="#produk" class="text-brand-200/80 transition hover:text-sun-300">Produk</a></li>
+                    <li><a href="#galeri" class="text-brand-200/80 transition hover:text-sun-300">Galeri</a></li>
+                    <li><a href="#kontak" class="text-brand-200/80 transition hover:text-sun-300">Kontak</a></li>
                 </ul>
             </div>
 

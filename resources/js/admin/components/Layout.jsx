@@ -94,14 +94,14 @@ export default function Layout() {
                                         <span
                                             className={`flex size-9 items-center justify-center rounded-lg ${
                                                 isActive
-                                                    ? 'bg-white/15 text-lime-300'
-                                                    : 'bg-white/5 text-brand-300 group-hover:text-lime-300'
+                                                    ? 'bg-white/15 text-sun-300'
+                                                    : 'bg-white/5 text-brand-300 group-hover:text-sun-300'
                                             }`}
                                         >
                                             <Icon name={menu.icon} className="size-5" />
                                         </span>
                                         {menu.label}
-                                        {isActive && <span className="ml-auto size-1.5 rounded-full bg-lime-300" />}
+                                        {isActive && <span className="ml-auto size-1.5 rounded-full bg-sun-300" />}
                                     </>
                                 )}
                             </NavLink>

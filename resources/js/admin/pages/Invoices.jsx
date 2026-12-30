@@ -59,6 +59,7 @@ function emptyForm() {
         kode_invoice: '',
         id_customer: '',
         id_ekspedisi: '',
+        ppn: '',
         tanggal: todayString(),
         status_pembayaran: 'Lunas',
         termin: 'Cash',
@@ -79,6 +80,7 @@ export default function Invoices() {
     const [ekspedisis, setEkspedisis] = useState([]);
     const [produks, setProduks] = useState([]);
     const [modalOpen, setModalOpen] = useState(false);
+    const [editingId, setEditingId] = useState(null);
     const [form, setForm] = useState(emptyForm);
     const [optionsLoading, setOptionsLoading] = useState(false);
     const [errors, setErrors] = useState({});
@@ -88,6 +90,8 @@ export default function Invoices() {
     const [detail, setDetail] = useState(null);
     const [deleteTarget, setDeleteTarget] = useState(null);
     const [deleting, setDeleting] = useState(false);
+    const [itemDeleteTarget, setItemDeleteTarget] = useState(null);
+    const [deletingItem, setDeletingItem] = useState(false);
 
     const loadData = useCallback(async () => {
         setLoading(true);
@@ -126,11 +130,19 @@ export default function Invoices() {
         return Number(produk.harga_jual) * (parseInt(item.qty, 10) || 0);
     };
 
-    const grandTotal = form.items.reduce((total, item) => total + subtotalFor(item), 0);
+    const subtotalTotal = form.items.reduce((total, item) => total + subtotalFor(item), 0);
+    const ppnPercent = parseFloat(form.ppn) || 0;
+    const ppnAmount = Math.round((subtotalTotal * ppnPercent) / 100);
+    const grandTotal = subtotalTotal + ppnAmount;
+
+    const detailPpnPercent = parseFloat(detail?.ppn) || 0;
+    const detailSubtotal = (detail?.items ?? []).reduce((total, item) => total + Number(item.total_harga || 0), 0);
+    const detailPpnAmount = Math.round((detailSubtotal * detailPpnPercent) / 100);
 
     const openCreate = async () => {
         setErrors({});
         setFormError('');
+        setEditingId(null);
         setForm(emptyForm());
         setModalOpen(true);
         setOptionsLoading(true);
@@ -145,6 +157,7 @@ export default function Invoices() {
                 kode_invoice: payload.invoice?.kode_invoice ?? '',
                 id_customer: '',
                 id_ekspedisi: payload.invoice?.id_ekspedisi ?? '',
+                ppn: payload.invoice?.ppn ?? '',
                 tanggal: payload.invoice?.tanggal ?? todayString(),
                 status_pembayaran: payload.invoice?.status_pembayaran ?? 'Lunas',
                 termin: payload.invoice?.termin ?? 'Cash',
@@ -163,9 +176,48 @@ export default function Invoices() {
         }
     };
 
+    const openEdit = async (invoice) => {
+        setErrors({});
+        setFormError('');
+        setEditingId(invoice.id);
+        setModalOpen(true);
+        setOptionsLoading(true);
+
+        try {
+            const payload = await apiRequest(`/invoices/${invoice.id}/edit`);
+
+            setCustomers(payload.customers ?? []);
+            setEkspedisis(payload.ekspedisis ?? []);
+            setProduks(payload.produks ?? []);
+
+            const current = payload.invoice;
+            setForm({
+                kode_invoice: current?.kode_invoice ?? '',
+                id_customer: current?.id_customer ? String(current.id_customer) : '',
+                id_ekspedisi: current?.id_ekspedisi ? String(current.id_ekspedisi) : '',
+                ppn: current?.ppn ?? '',
+                tanggal: current?.tanggal ?? todayString(),
+                status_pembayaran: current?.status_pembayaran ?? 'Lunas',
+                termin: current?.termin ?? 'Cash',
+                items:
+                    current?.items?.length > 0
+                        ? current.items.map((item) => ({
+                              id_produk: String(item.id_produk ?? ''),
+                              qty: String(item.qty ?? '1'),
+                          }))
+                        : [emptyItem()],
+            });
+        } catch (err) {
+            setFormError(err.message);
+        } finally {
+            setOptionsLoading(false);
+        }
+    };
+
     const closeModal = () => {
         if (!saving) {
             setModalOpen(false);
+            setEditingId(null);
         }
     };
 
@@ -196,12 +248,14 @@ export default function Invoices() {
         setFormError('');
 
         try {
-            const payload = await apiRequest('/invoices', {
-                method: 'POST',
+            const isEdit = Boolean(editingId);
+            const payload = await apiRequest(isEdit ? `/invoices/${editingId}` : '/invoices', {
+                method: isEdit ? 'PUT' : 'POST',
                 body: {
                     kode_invoice: form.kode_invoice.trim(),
                     id_customer: form.id_customer,
                     id_ekspedisi: form.id_ekspedisi || null,
+                    ppn: form.ppn === '' ? null : form.ppn,
                     tanggal: form.tanggal,
                     status_pembayaran: form.status_pembayaran,
                     termin: form.status_pembayaran === 'Hutang' ? '30 Hari' : form.termin,
@@ -213,6 +267,7 @@ export default function Invoices() {
             });
 
             setModalOpen(false);
+            setEditingId(null);
             setFlash({ type: 'success', message: payload.message });
 
             if (page !== 1) {
@@ -267,6 +322,36 @@ export default function Invoices() {
         }
     };
 
+    const closeItemDeleteModal = () => {
+        if (!deletingItem) {
+            setItemDeleteTarget(null);
+        }
+    };
+
+    const handleDeleteItem = async () => {
+        if (!itemDeleteTarget || deletingItem) {
+            return;
+        }
+
+        setDeletingItem(true);
+
+        try {
+            const payload = await apiRequest(
+                `/invoices/${itemDeleteTarget.invoiceId}/items/${itemDeleteTarget.item.id}`,
+                { method: 'DELETE' },
+            );
+            setDetail(payload.invoice);
+            setItemDeleteTarget(null);
+            setFlash({ type: 'success', message: payload.message });
+            loadData();
+        } catch (err) {
+            setItemDeleteTarget(null);
+            setFlash({ type: 'error', message: err.message });
+        } finally {
+            setDeletingItem(false);
+        }
+    };
+
     const submitSearch = (event) => {
         event.preventDefault();
         setPage(1);
@@ -280,8 +365,8 @@ export default function Invoices() {
             <div className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm">
                 <div className="flex flex-col gap-4 border-b border-slate-100 px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <h2 className="text-base font-bold text-slate-900">Daftar Invoice</h2>
-                        <p className="mt-0.5 text-xs text-slate-500">Total {meta?.total ?? 0} invoice</p>
+                        <h2 className="text-base font-bold text-slate-900">Daftar Order</h2>
+                        <p className="mt-0.5 text-xs text-slate-500">Total {meta?.total ?? 0} order</p>
                     </div>
 
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -313,7 +398,7 @@ export default function Invoices() {
                             className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand-600 to-brand-700 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-brand-600/25 transition hover:from-brand-700 hover:to-brand-800"
                         >
                             <Icon name="plus" className="size-4" strokeWidth={2} />
-                            Buat Invoice
+                            Buat Order
                         </button>
                     </div>
                 </div>
@@ -323,7 +408,7 @@ export default function Invoices() {
                         <thead className="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
                             <tr>
                                 <th className="px-6 py-3.5 font-bold">No</th>
-                                <th className="px-6 py-3.5 font-bold">Kode Invoice</th>
+                                <th className="px-6 py-3.5 font-bold">Kode Order</th>
                                 <th className="px-6 py-3.5 font-bold">Tanggal</th>
                                 <th className="px-6 py-3.5 font-bold">Customer</th>
                                 <th className="px-6 py-3.5 font-bold">Item</th>
@@ -342,9 +427,9 @@ export default function Invoices() {
                             ) : invoices.length === 0 ? (
                                 <tr>
                                     <td colSpan={8} className="px-6 py-14 text-center">
-                                        <p className="text-sm font-semibold text-slate-600">Belum ada data invoice.</p>
+                                        <p className="text-sm font-semibold text-slate-600">Belum ada data order.</p>
                                         <p className="mt-1 text-xs text-slate-400">
-                                            Klik tombol &quot;Buat Invoice&quot; untuk membuat invoice baru.
+                                            Klik tombol &quot;Buat Order&quot; untuk membuat order baru.
                                         </p>
                                     </td>
                                 </tr>
@@ -399,16 +484,15 @@ export default function Invoices() {
                                         </td>
                                         <td className="px-6 py-4">
                                             <div className="flex items-center justify-end gap-2">
-                                                <a
-                                                    href={`/admin/invoices/${invoice.id}/print`}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
+                                                <button
+                                                    type="button"
+                                                    onClick={() => openEdit(invoice)}
                                                     className="inline-flex size-9 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700"
-                                                    title="Cetak"
-                                                    aria-label={`Cetak ${invoice.kode_invoice}`}
+                                                    title="Edit"
+                                                    aria-label={`Edit ${invoice.kode_invoice}`}
                                                 >
-                                                    <Icon name="printer" className="size-4" />
-                                                </a>
+                                                    <Icon name="edit" className="size-4" />
+                                                </button>
                                                 <button
                                                     type="button"
                                                     onClick={() => setDetail(invoice)}
@@ -445,8 +529,12 @@ export default function Invoices() {
 
             <Modal
                 open={modalOpen}
-                title="Buat Invoice"
-                subtitle="Pilih customer, produk, dan tentukan jumlah pembelian"
+                title={editingId ? 'Edit Order' : 'Buat Order'}
+                subtitle={
+                    editingId
+                        ? 'Ubah data order, customer, produk, dan jumlah pembelian'
+                        : 'Pilih customer, produk, dan tentukan jumlah pembelian'
+                }
                 onClose={closeModal}
                 maxWidth="max-w-3xl"
             >
@@ -460,7 +548,7 @@ export default function Invoices() {
                     <div className="grid gap-5 sm:grid-cols-2">
                         <div>
                             <label htmlFor="kode_invoice" className={labelClass}>
-                                Kode Invoice
+                                Kode Order
                             </label>
                             <input
                                 id="kode_invoice"
@@ -634,7 +722,7 @@ export default function Invoices() {
                                     className={`${inputClass} cursor-not-allowed bg-slate-100 text-slate-600`}
                                 />
                                 <p className="mt-1.5 text-xs text-slate-500">
-                                    30 hari setelah tanggal invoice ({formatDate(form.tanggal)}).
+                                    30 hari setelah tanggal order ({formatDate(form.tanggal)}).
                                 </p>
                             </div>
                         )}
@@ -758,6 +846,30 @@ export default function Invoices() {
                         </div>
                     </div>
 
+                    <div className="mt-6 max-w-xs">
+                        <label htmlFor="ppn" className={labelClass}>
+                            PPN (%)
+                        </label>
+                        <input
+                            id="ppn"
+                            name="ppn"
+                            type="number"
+                            min="0"
+                            max="100"
+                            step="0.01"
+                            value={form.ppn}
+                            onChange={(event) => setForm((prev) => ({ ...prev, ppn: event.target.value }))}
+                            placeholder="0"
+                            className={inputClass}
+                        />
+                        <p className="mt-1.5 text-xs text-slate-500">
+                            Kosongkan jika order tidak dikenakan PPN.
+                        </p>
+                        {errors.ppn && (
+                            <p className="mt-1.5 text-xs font-medium text-red-600">{errors.ppn[0]}</p>
+                        )}
+                    </div>
+
                     <div className="mt-6 flex flex-col gap-4 rounded-2xl border border-brand-200 bg-gradient-to-r from-brand-50 to-emerald-50 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                         <div>
                             <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand-700">
@@ -767,7 +879,21 @@ export default function Invoices() {
                                 {form.items.length} item produk &middot; tanggal {formatDate(form.tanggal)}
                             </p>
                         </div>
-                        <p className="text-2xl font-bold tracking-tight text-brand-800">{formatRupiah(grandTotal)}</p>
+                        <div className="text-right">
+                            {ppnPercent > 0 && (
+                                <>
+                                    <p className="text-xs text-slate-500">
+                                        Subtotal: {formatRupiah(subtotalTotal)}
+                                    </p>
+                                    <p className="text-xs text-slate-500">
+                                        PPN ({ppnPercent}%): {formatRupiah(ppnAmount)}
+                                    </p>
+                                </>
+                            )}
+                            <p className="text-2xl font-bold tracking-tight text-brand-800">
+                                {formatRupiah(grandTotal)}
+                            </p>
+                        </div>
                     </div>
 
                     <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
@@ -784,7 +910,7 @@ export default function Invoices() {
                             disabled={saving || optionsLoading}
                             className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand-600 to-brand-700 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-brand-600/25 transition hover:from-brand-700 hover:to-brand-800 disabled:opacity-60"
                         >
-                            {saving ? 'Menyimpan...' : 'Simpan Invoice'}
+                            {saving ? 'Menyimpan...' : editingId ? 'Simpan Perubahan' : 'Simpan Order'}
                         </button>
                     </div>
                 </form>
@@ -792,7 +918,7 @@ export default function Invoices() {
 
             <Modal
                 open={Boolean(detail)}
-                title={detail ? `Detail Invoice ${detail.kode_invoice}` : 'Detail Invoice'}
+                title={detail ? `Detail Order ${detail.kode_invoice}` : 'Detail Order'}
                 subtitle={detail ? `Tanggal ${formatDate(detail.tanggal)}` : ''}
                 onClose={() => setDetail(null)}
                 maxWidth="max-w-2xl"
@@ -824,7 +950,7 @@ export default function Invoices() {
                             </div>
                             <div className="sm:text-right">
                                 <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                                    Kode Invoice
+                                    Kode Order
                                 </p>
                                 <p className="mt-1 text-sm font-bold text-brand-700">{detail.kode_invoice}</p>
                                 <p className="mt-0.5 text-xs text-slate-500">{formatDate(detail.tanggal)}</p>
@@ -839,21 +965,43 @@ export default function Invoices() {
                                         <th className="px-4 py-3 font-bold">Harga</th>
                                         <th className="px-4 py-3 font-bold">Qty</th>
                                         <th className="px-4 py-3 text-right font-bold">Subtotal</th>
+                                        <th className="px-4 py-3 text-right font-bold">Aksi</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100">
-                                    {(detail.items ?? []).map((item) => (
-                                        <tr key={item.id}>
-                                            <td className="px-4 py-3 font-semibold text-slate-800">
-                                                {item.nama_produk}
-                                            </td>
-                                            <td className="px-4 py-3 text-slate-600">{formatRupiah(item.harga)}</td>
-                                            <td className="px-4 py-3 text-slate-600">{item.qty}</td>
-                                            <td className="px-4 py-3 text-right font-bold text-slate-800">
-                                                {formatRupiah(item.total_harga)}
+                                    {(detail.items ?? []).length === 0 ? (
+                                        <tr>
+                                            <td colSpan={5} className="px-4 py-6 text-center text-sm text-slate-500">
+                                                Belum ada item produk.
                                             </td>
                                         </tr>
-                                    ))}
+                                    ) : (
+                                        detail.items.map((item) => (
+                                            <tr key={item.id}>
+                                                <td className="px-4 py-3 font-semibold text-slate-800">
+                                                    {item.nama_produk}
+                                                </td>
+                                                <td className="px-4 py-3 text-slate-600">{formatRupiah(item.harga)}</td>
+                                                <td className="px-4 py-3 text-slate-600">{item.qty}</td>
+                                                <td className="px-4 py-3 text-right font-bold text-slate-800">
+                                                    {formatRupiah(item.total_harga)}
+                                                </td>
+                                                <td className="px-4 py-3 text-right">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            setItemDeleteTarget({ invoiceId: detail.id, item })
+                                                        }
+                                                        className="inline-flex size-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-400 transition hover:border-red-300 hover:bg-red-50 hover:text-red-600"
+                                                        title="Hapus item"
+                                                        aria-label={`Hapus ${item.nama_produk}`}
+                                                    >
+                                                        <Icon name="trash" className="size-4" />
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        ))
+                                    )}
                                 </tbody>
                             </table>
                         </div>
@@ -883,39 +1031,90 @@ export default function Invoices() {
                             </div>
                         </div>
 
-                        <div className="mt-5 flex items-center justify-between rounded-2xl bg-brand-50 px-5 py-4">
-                            <span className="text-sm font-bold text-brand-800">Total Harga</span>
-                            <span className="text-xl font-bold text-brand-800">
-                                {formatRupiah(detail.total_harga)}
-                            </span>
+                        <div className="mt-5 space-y-2 rounded-2xl bg-brand-50 px-5 py-4">
+                            {detailPpnPercent > 0 && (
+                                <>
+                                    <div className="flex items-center justify-between text-sm text-slate-600">
+                                        <span>Subtotal</span>
+                                        <span className="font-semibold">{formatRupiah(detailSubtotal)}</span>
+                                    </div>
+                                    <div className="flex items-center justify-between text-sm text-slate-600">
+                                        <span>PPN ({detailPpnPercent}%)</span>
+                                        <span className="font-semibold">{formatRupiah(detailPpnAmount)}</span>
+                                    </div>
+                                </>
+                            )}
+                            <div className="flex items-center justify-between">
+                                <span className="text-sm font-bold text-brand-800">Total Harga</span>
+                                <span className="text-xl font-bold text-brand-800">
+                                    {formatRupiah(detail.total_harga)}
+                                </span>
+                            </div>
                         </div>
 
-                        <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                        <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+                            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                                Cetak Dokumen
+                            </p>
+                            <div className="mt-3 grid gap-2.5 sm:grid-cols-3">
+                                <a
+                                    href={`/admin/invoices/${detail.id}/print`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 px-4 py-3 text-sm font-bold text-white shadow-md shadow-blue-600/25 transition hover:from-sky-600 hover:to-blue-700"
+                                >
+                                    <Icon name="printer" className="size-4" />
+                                    Cetak Invoice
+                                </a>
+                                <a
+                                    href={`/admin/invoices/${detail.id}/print-surat-jalan`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 px-4 py-3 text-sm font-bold text-white shadow-md shadow-emerald-600/25 transition hover:from-emerald-600 hover:to-teal-700"
+                                >
+                                    <Icon name="truck" className="size-4" />
+                                    Cetak Surat Jalan
+                                </a>
+                                <a
+                                    href={`/admin/invoices/${detail.id}/print-kedua`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 px-4 py-3 text-sm font-bold text-white shadow-md shadow-amber-600/25 transition hover:from-amber-600 hover:to-orange-700"
+                                >
+                                    <Icon name="printer" className="size-4" />
+                                    Cetak Keduanya
+                                </a>
+                            </div>
                             <button
                                 type="button"
                                 onClick={() => setDetail(null)}
-                                className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-bold text-slate-600 transition hover:bg-slate-50"
+                                className="mt-3 inline-flex w-full items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-2.5 text-sm font-bold text-slate-600 transition hover:bg-slate-100"
                             >
                                 Tutup
                             </button>
-                            <a
-                                href={`/admin/invoices/${detail.id}/print`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand-600 to-brand-700 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-brand-600/25 transition hover:from-brand-700 hover:to-brand-800"
-                            >
-                                <Icon name="printer" className="size-4" />
-                                Cetak Invoice
-                            </a>
                         </div>
                     </>
                 )}
             </Modal>
 
             <ConfirmModal
+                open={Boolean(itemDeleteTarget)}
+                title="Hapus Item?"
+                description="Item ini akan dihapus dari order dan total harga dihitung ulang."
+                itemName={
+                    itemDeleteTarget
+                        ? `${itemDeleteTarget.item.nama_produk} — ${itemDeleteTarget.item.qty}`
+                        : ''
+                }
+                loading={deletingItem}
+                onCancel={closeItemDeleteModal}
+                onConfirm={handleDeleteItem}
+            />
+
+            <ConfirmModal
                 open={Boolean(deleteTarget)}
-                title="Hapus Invoice?"
-                description="Invoice beserta seluruh item produk di dalamnya akan dihapus permanen dari sistem."
+                title="Hapus Order?"
+                description="Order beserta seluruh item produk di dalamnya akan dihapus permanen dari sistem."
                 itemName={deleteTarget ? `${deleteTarget.kode_invoice} — ${deleteTarget.customer?.nama ?? '-'}` : ''}
                 loading={deleting}
                 onCancel={closeDeleteModal}

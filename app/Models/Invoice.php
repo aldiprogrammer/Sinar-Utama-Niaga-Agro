@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['kode_invoice', 'id_customer', 'id_ekspedisi', 'total_harga', 'tanggal', 'status_pembayaran', 'termin', 'due_date'])]
+#[Fillable(['kode_invoice', 'id_customer', 'id_ekspedisi', 'total_harga', 'ppn', 'tanggal', 'status_pembayaran', 'termin', 'due_date'])]
 class Invoice extends Model
 {
     /**

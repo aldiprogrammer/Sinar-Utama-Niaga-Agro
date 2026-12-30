@@ -15,12 +15,24 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        User::firstOrCreate(
+            ['username' => 'admin'],
+            [
+                'role' => 'super_admin',
+                'permissions' => [
+                    'dashboard',
+                    'produks',
+                    'kategoris',
+                    'ekspedisis',
+                    'jabatans',
+                    'pegawais',
+                    'customers',
+                    'invoices',
+                    'penggunas',
+                ],
+                'password' => 'admin123',
+            ],
+        );
 
         $this->call(ProductSeeder::class);
     }

@@ -10,5 +10,18 @@
 </head>
 <body class="min-h-screen bg-slate-50 font-sans text-slate-800">
     <div id="admin-root"></div>
+
+    @php
+        $adminUser = auth()->user() ? [
+            'id' => auth()->id(),
+            'username' => auth()->user()->username,
+            'role' => auth()->user()->role,
+            'permissions' => auth()->user()->permissions ?? [],
+        ] : null;
+    @endphp
+
+    <script>
+        window.__ADMIN_USER__ = @json($adminUser);
+    </script>
 </body>
 </html>

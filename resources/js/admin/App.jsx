@@ -7,6 +7,7 @@ import Invoices from './pages/Invoices';
 import Jabatans from './pages/Jabatans';
 import Kategoris from './pages/Kategoris';
 import Pegawais from './pages/Pegawais';
+import Penggunas from './pages/Penggunas';
 import Produks from './pages/Produks';
 
 export default function App() {
@@ -22,6 +23,7 @@ export default function App() {
                     <Route path="pegawais" element={<Pegawais />} />
                     <Route path="customers" element={<Customers />} />
                     <Route path="invoices" element={<Invoices />} />
+                    <Route path="penggunas" element={<Penggunas />} />
                 </Route>
             </Routes>
         </BrowserRouter>

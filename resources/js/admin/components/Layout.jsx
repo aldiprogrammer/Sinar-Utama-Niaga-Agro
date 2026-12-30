@@ -10,7 +10,8 @@ const MENUS = [
     { to: '/jabatans', label: 'Jabatan', icon: 'briefcase' },
     { to: '/pegawais', label: 'Pegawai', icon: 'user' },
     { to: '/customers', label: 'Customer', icon: 'users' },
-    { to: '/invoices', label: 'Invoice', icon: 'receipt' },
+    { to: '/invoices', label: 'Order', icon: 'receipt' },
+    { to: '/penggunas', label: 'Pengguna', icon: 'user' },
 ];
 
 function getPageMeta(pathname) {
@@ -33,15 +34,27 @@ function getPageMeta(pathname) {
         return { title: 'Customer', subtitle: 'Kelola data customer' };
     }
     if (pathname.startsWith('/invoices')) {
-        return { title: 'Invoice', subtitle: 'Kelola transaksi penjualan' };
+        return { title: 'Order', subtitle: 'Kelola transaksi penjualan' };
+    }
+    if (pathname.startsWith('/penggunas')) {
+        return { title: 'Pengguna', subtitle: 'Kelola pengguna admin, role, dan hak akses' };
     }
     return { title: 'Dashboard', subtitle: 'Ringkasan data Sinar Utama Niaga Agro' };
 }
+
+const ROLE_LABELS = {
+    admin: 'Admin',
+    super_admin: 'Super Admin',
+};
 
 export default function Layout() {
     const location = useLocation();
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const { title, subtitle } = getPageMeta(location.pathname);
+    const currentUser = window.__ADMIN_USER__ ?? null;
+    const username = currentUser?.username ?? 'Admin';
+    const roleLabel = ROLE_LABELS[currentUser?.role] ?? 'Admin';
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
 
     useEffect(() => {
         setSidebarOpen(false);
@@ -158,12 +171,24 @@ export default function Layout() {
 
                     <div className="flex items-center gap-3">
                         <div className="hidden text-right sm:block">
-                            <p className="text-sm font-bold text-slate-900">Admin</p>
-                            <p className="text-xs text-slate-500">Sinar Utama Niaga Agro</p>
+                            <p className="text-sm font-bold text-slate-900">{username}</p>
+                            <p className="text-xs font-medium text-slate-500">{roleLabel}</p>
                         </div>
                         <span className="flex size-10 items-center justify-center rounded-full bg-brand-100 text-sm font-bold text-brand-700 shadow-sm ring-2 ring-white">
-                            A
+                            {username.charAt(0).toUpperCase()}
                         </span>
+                        <form method="POST" action="/admin/logout">
+                            <input type="hidden" name="_token" value={csrfToken} />
+                            <button
+                                type="submit"
+                                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
+                                title="Keluar"
+                                aria-label="Keluar"
+                            >
+                                <Icon name="logout" className="size-4" />
+                                <span className="hidden md:inline">Keluar</span>
+                            </button>
+                        </form>
                     </div>
                 </header>
 

@@ -8,6 +8,10 @@ export class ApiError extends Error {
     }
 }
 
+function getCsrfToken() {
+    return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
+}
+
 export async function apiRequest(path, { method = 'GET', body, params } = {}) {
     const url = new URL(BASE_URL + path, window.location.origin);
 
@@ -19,19 +23,35 @@ export async function apiRequest(path, { method = 'GET', body, params } = {}) {
         });
     }
 
+    const normalizedMethod = method.toUpperCase();
     const headers = {
         Accept: 'application/json',
+        'X-Requested-With': 'XMLHttpRequest',
     };
 
     if (body !== undefined) {
         headers['Content-Type'] = 'application/json';
     }
 
+    if (!['GET', 'HEAD', 'OPTIONS'].includes(normalizedMethod)) {
+        const token = getCsrfToken();
+
+        if (token) {
+            headers['X-CSRF-TOKEN'] = token;
+        }
+    }
+
     const response = await fetch(url, {
-        method,
+        method: normalizedMethod,
         headers,
+        credentials: 'same-origin',
         body: body !== undefined ? JSON.stringify(body) : undefined,
     });
+
+    if (response.status === 401) {
+        window.location.href = '/admin/login';
+        throw new ApiError('Sesi Anda telah berakhir. Silakan login kembali.');
+    }
 
     let payload = null;
 

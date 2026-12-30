@@ -28,7 +28,7 @@ const STAT_CARDS = [
     },
     {
         key: 'total_invoice',
-        label: 'Total Invoice',
+        label: 'Total Order',
         gradient: 'from-brand-800 to-brand-600',
         icon: 'money',
         description: (stats) => `${formatRupiah(stats.nilai_stok)} nilai stok`,

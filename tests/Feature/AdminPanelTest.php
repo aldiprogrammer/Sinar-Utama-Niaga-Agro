@@ -3,17 +3,31 @@
 namespace Tests\Feature;
 
 use App\Models\Customer;
+use App\Models\Ekspedisi;
 use App\Models\Invoice;
 use App\Models\Jabatan;
 use App\Models\Kategori;
 use App\Models\Pegawai;
 use App\Models\Produk;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class AdminPanelTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->actingAs(User::factory()->create([
+            'username' => 'tester',
+            'role' => 'super_admin',
+            'permissions' => ['dashboard', 'produks', 'kategoris', 'ekspedisis', 'jabatans', 'pegawais', 'customers', 'invoices', 'penggunas'],
+        ]));
+    }
 
     public function test_admin_spa_shell_can_be_rendered(): void
     {
@@ -570,5 +584,214 @@ class AdminPanelTest extends TestCase
             ->assertSee('Total Faktur')
             ->assertSee('CV. SINAR UTAMA NIAGA AGRO (SUN AGRO)-MEDAN')
             ->assertSee('Cetak');
+    }
+
+    public function test_invoice_with_ppn_adds_tax_to_total_and_print_page(): void
+    {
+        $kategori = Kategori::create(['kategori' => 'Pupuk']);
+        $customer = Customer::create(['nama' => 'Budi', 'alamat' => 'Medan', 'nohp' => '0812']);
+
+        $produk = Produk::create([
+            'kode_produk' => 'PRD-0001',
+            'tanggal_masuk' => '2026-12-29',
+            'nama_produk' => 'Rex Grow Urea',
+            'satuan' => 'Karung',
+            'id_kategori' => (string) $kategori->id,
+            'stok' => '20',
+            'harga_beli' => '100000',
+            'harga_jual' => '120000',
+        ]);
+
+        $response = $this->postJson('/api/admin/invoices', [
+            'kode_invoice' => 'INV-0001',
+            'id_customer' => (string) $customer->id,
+            'tanggal' => '2026-12-29',
+            'status_pembayaran' => 'Lunas',
+            'termin' => 'Cash',
+            'ppn' => '11',
+            'items' => [
+                ['id_produk' => (string) $produk->id, 'qty' => '2'],
+            ],
+        ])->assertCreated()
+            ->assertJsonPath('invoice.ppn', '11')
+            ->assertJsonPath('invoice.total_harga', '266400');
+
+        $this->assertDatabaseHas('invoices', [
+            'id' => $response->json('invoice.id'),
+            'ppn' => '11',
+            'total_harga' => '266400',
+        ]);
+
+        $this->get("/admin/invoices/{$response->json('invoice.id')}/print")
+            ->assertOk()
+            ->assertSee('PPN 11%')
+            ->assertSee('26,400')
+            ->assertSee('266,400');
+    }
+
+    public function test_surat_jalan_and_combined_print_pages_render(): void
+    {
+        $kategori = Kategori::create(['kategori' => 'Pupuk']);
+        $customer = Customer::create(['nama' => 'Budi', 'alamat' => 'Medan', 'nohp' => '0812']);
+        $ekspedisi = Ekspedisi::create(['nama_ekspedisi' => 'JNE', 'nohp' => '0813', 'alamat' => 'Medan']);
+
+        $produk = Produk::create([
+            'kode_produk' => 'PRD-0001',
+            'tanggal_masuk' => '2026-12-29',
+            'nama_produk' => 'Rex Grow Urea',
+            'satuan' => 'Karung',
+            'id_kategori' => (string) $kategori->id,
+            'stok' => '20',
+            'harga_beli' => '100000',
+            'harga_jual' => '120000',
+        ]);
+
+        $invoice = Invoice::create([
+            'kode_invoice' => 'INV-0001',
+            'id_customer' => (string) $customer->id,
+            'id_ekspedisi' => (string) $ekspedisi->id,
+            'total_harga' => '240000',
+            'tanggal' => '2026-12-29',
+        ]);
+
+        $invoice->items()->create([
+            'kode_invoice' => 'INV-0001',
+            'id_produk' => (string) $produk->id,
+            'id_customer' => (string) $customer->id,
+            'nama_produk' => 'Rex Grow Urea',
+            'qty' => '2',
+            'harga' => '120000',
+            'total_harga' => '240000',
+            'tanggal' => '2026-12-29',
+        ]);
+
+        $this->get("/admin/invoices/{$invoice->id}/print-surat-jalan")
+            ->assertOk()
+            ->assertSee('SURAT JALAN')
+            ->assertSee('INV-0001')
+            ->assertSee('JNE')
+            ->assertSee('Rex Grow Urea')
+            ->assertSee('Karung');
+
+        $this->get("/admin/invoices/{$invoice->id}/print-kedua")
+            ->assertOk()
+            ->assertSee('INVOICE')
+            ->assertSee('SURAT JALAN')
+            ->assertSee('240,000');
+    }
+
+    public function test_invoice_can_be_updated_and_its_item_deleted(): void
+    {
+        $kategori = Kategori::create(['kategori' => 'Pupuk']);
+        $customer = Customer::create(['nama' => 'Budi', 'alamat' => 'Medan', 'nohp' => '0812']);
+
+        $produkA = Produk::create([
+            'kode_produk' => 'PRD-0001',
+            'tanggal_masuk' => '2026-12-29',
+            'nama_produk' => 'Rex Grow Urea',
+            'satuan' => 'Karung',
+            'id_kategori' => (string) $kategori->id,
+            'stok' => '20',
+            'harga_beli' => '100000',
+            'harga_jual' => '120000',
+        ]);
+
+        $produkB = Produk::create([
+            'kode_produk' => 'PRD-0002',
+            'tanggal_masuk' => '2026-12-29',
+            'nama_produk' => 'Rexroot 480 SL',
+            'satuan' => 'Botol',
+            'id_kategori' => (string) $kategori->id,
+            'stok' => '10',
+            'harga_beli' => '50000',
+            'harga_jual' => '65000',
+        ]);
+
+        $response = $this->postJson('/api/admin/invoices', [
+            'kode_invoice' => 'INV-0001',
+            'id_customer' => (string) $customer->id,
+            'tanggal' => '2026-12-29',
+            'status_pembayaran' => 'Lunas',
+            'termin' => 'Cash',
+            'items' => [
+                ['id_produk' => (string) $produkA->id, 'qty' => '2'],
+            ],
+        ])->assertCreated();
+
+        $invoiceId = $response->json('invoice.id');
+
+        $this->getJson("/api/admin/invoices/{$invoiceId}/edit")
+            ->assertOk()
+            ->assertJsonPath('invoice.kode_invoice', 'INV-0001')
+            ->assertJsonCount(1, 'invoice.items');
+
+        $this->putJson("/api/admin/invoices/{$invoiceId}", [
+            'kode_invoice' => 'INV-0001',
+            'id_customer' => (string) $customer->id,
+            'tanggal' => '2026-12-29',
+            'status_pembayaran' => 'Lunas',
+            'termin' => 'Cash',
+            'ppn' => '11',
+            'items' => [
+                ['id_produk' => (string) $produkA->id, 'qty' => '2'],
+                ['id_produk' => (string) $produkB->id, 'qty' => '1'],
+            ],
+        ])->assertOk()
+            ->assertJsonPath('invoice.total_harga', '338550')
+            ->assertJsonCount(2, 'invoice.items');
+
+        $item = $response = $this->getJson("/api/admin/invoices/{$invoiceId}")
+            ->assertOk()
+            ->json('invoice.items.0');
+
+        $this->deleteJson("/api/admin/invoices/{$invoiceId}/items/{$item['id']}")
+            ->assertOk()
+            ->assertJsonPath('invoice.total_harga', '72150')
+            ->assertJsonCount(1, 'invoice.items');
+
+        $this->assertDatabaseHas('invoices', [
+            'id' => $invoiceId,
+            'total_harga' => '72150',
+        ]);
+    }
+
+    public function test_pengguna_can_be_created_updated_and_deleted(): void
+    {
+        $this->getJson('/api/admin/penggunas')
+            ->assertOk()
+            ->assertJsonPath('users.total', 1)
+            ->assertJsonPath('roles.super_admin', 'Super Admin')
+            ->assertJsonPath('permissions.invoices', 'Order');
+
+        $response = $this->postJson('/api/admin/penggunas', [
+            'username' => 'admin1',
+            'role' => 'super_admin',
+            'permissions' => ['dashboard', 'invoices'],
+            'password' => 'secret123',
+        ])->assertCreated()
+            ->assertJsonPath('user.username', 'admin1')
+            ->assertJsonPath('user.role', 'super_admin')
+            ->assertJsonPath('user.permissions', ['dashboard', 'invoices'])
+            ->assertJsonMissingPath('user.password');
+
+        $userId = $response->json('user.id');
+
+        $user = User::findOrFail($userId);
+        $this->assertTrue(Hash::check('secret123', $user->password));
+
+        $this->putJson("/api/admin/penggunas/{$userId}", [
+            'username' => 'admin2',
+            'role' => 'admin',
+            'permissions' => ['customers'],
+            'password' => null,
+        ])->assertOk()
+            ->assertJsonPath('user.username', 'admin2')
+            ->assertJsonPath('user.role', 'admin')
+            ->assertJsonPath('user.permissions', ['customers']);
+
+        $this->assertTrue(Hash::check('secret123', $user->fresh()->password));
+
+        $this->deleteJson("/api/admin/penggunas/{$userId}")->assertOk();
+        $this->assertDatabaseMissing('users', ['id' => $userId]);
     }
 }

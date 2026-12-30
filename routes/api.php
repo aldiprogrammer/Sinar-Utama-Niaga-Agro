@@ -8,12 +8,13 @@ use App\Http\Controllers\Admin\JabatanController as AdminJabatanController;
 use App\Http\Controllers\Admin\KategoriController as AdminKategoriController;
 use App\Http\Controllers\Admin\PegawaiController as AdminPegawaiController;
 use App\Http\Controllers\Admin\ProdukController as AdminProdukController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\ProductController;
 use Illuminate\Support\Facades\Route;
 
 Route::apiResource('products', ProductController::class);
 
-Route::prefix('admin')->name('api.admin.')->group(function (): void {
+Route::prefix('admin')->name('api.admin.')->middleware(['web', 'auth'])->group(function (): void {
     Route::get('dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
     Route::get('produks/create', [AdminProdukController::class, 'create'])->name('produks.create');
@@ -41,5 +42,13 @@ Route::prefix('admin')->name('api.admin.')->group(function (): void {
     Route::apiResource('customers', AdminCustomerController::class);
 
     Route::get('invoices/create', [AdminInvoiceController::class, 'create'])->name('invoices.create');
-    Route::apiResource('invoices', AdminInvoiceController::class)->only(['index', 'store', 'show', 'destroy']);
+    Route::get('invoices/{invoice}/edit', [AdminInvoiceController::class, 'edit'])->name('invoices.edit');
+    Route::delete('invoices/{invoice}/items/{item}', [AdminInvoiceController::class, 'destroyItem'])->name('invoices.items.destroy');
+    Route::apiResource('invoices', AdminInvoiceController::class)->only(['index', 'store', 'show', 'update', 'destroy']);
+
+    Route::get('penggunas/create', [AdminUserController::class, 'create'])->name('penggunas.create');
+    Route::get('penggunas/{user}/edit', [AdminUserController::class, 'edit'])->name('penggunas.edit');
+    Route::apiResource('penggunas', AdminUserController::class)
+        ->parameters(['penggunas' => 'user'])
+        ->except(['create', 'edit']);
 });

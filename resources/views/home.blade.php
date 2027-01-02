@@ -495,12 +495,12 @@
 
                 @php
                     $gallery = [
-                        ['title' => 'Pendampingan Petani Sawit', 'caption' => 'Kunjungan lapangan di perkebunan sawit rakyat.'],
-                        ['title' => 'Panen Cabai Melimpah', 'caption' => 'Hasil penerapan program perlindungan tanaman cabai.'],
-                        ['title' => 'Demo Aplikasi Produk', 'caption' => 'Uji coba produk bersama kelompok tani.'],
-                        ['title' => 'Lahan Padi Sehat', 'caption' => 'Pengendalian hama dan pemupukan berimbang pada padi.'],
-                        ['title' => 'Kebun Tomat Produktif', 'caption' => 'Tanaman tomat bebas penyakit berkat perawatan rutin.'],
-                        ['title' => 'Gudang &amp; Distribusi', 'caption' => 'Stok produk siap kirim ke seluruh wilayah.'],
+                        ['title' => 'Pendampingan Petani Sawit', 'caption' => 'Kunjungan lapangan di perkebunan sawit rakyat.', 'image' => 'images/galeri/petani-lahan.jpg'],
+                        ['title' => 'Panen Cabai Melimpah', 'caption' => 'Hasil penerapan program perlindungan tanaman cabai.', 'image' => 'images/galeri/panen-cabai.jpg'],
+                        ['title' => 'Demo Aplikasi Produk', 'caption' => 'Uji coba produk bersama kelompok tani.', 'image' => 'images/galeri/petani-bali.jpg'],
+                        ['title' => 'Lahan Padi Sehat', 'caption' => 'Pengendalian hama dan pemupukan berimbang pada padi.', 'image' => 'images/galeri/sawah-padi.jpg'],
+                        ['title' => 'Kebun Tomat Produktif', 'caption' => 'Tanaman tomat bebas penyakit berkat perawatan rutin.', 'image' => 'images/galeri/panen-tomat.jpg'],
+                        ['title' => 'Gudang &amp; Distribusi', 'caption' => 'Stok produk siap kirim ke seluruh wilayah.', 'image' => 'images/galeri/petani-cemoro.jpg'],
                     ];
                 @endphp
 
@@ -508,7 +508,7 @@
                     @foreach ($gallery as $item)
                         <figure class="group relative overflow-hidden rounded-[1.75rem] border border-brand-100/80 bg-brand-950 shadow-[0_2px_18px_-6px_rgba(5,46,21,0.12)] transition-all duration-300 hover:-translate-y-1.5 hover:border-brand-300 hover:shadow-[0_24px_48px_-16px_rgba(5,46,21,0.28)]">
                             <div class="relative aspect-[4/3] overflow-hidden">
-                                <img src="{{ asset('images/gallery-placeholder.svg') }}" alt="{{ $item['title'] }}" class="size-full object-cover transition duration-700 ease-out group-hover:scale-110" loading="lazy">
+                                <img src="{{ asset($item['image']) }}" alt="{{ $item['title'] }}" class="size-full object-cover transition duration-700 ease-out group-hover:scale-110" loading="lazy">
                                 <div class="absolute inset-0 bg-gradient-to-t from-brand-950 via-brand-950/55 to-brand-950/5 transition duration-500 group-hover:from-brand-950 group-hover:via-brand-950/70"></div>
                             </div>
 
@@ -519,7 +519,7 @@
                                 Galeri {{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}
                             </span>
 
-                            <a href="{{ asset('images/gallery-placeholder.svg') }}" target="_blank" rel="noopener noreferrer" class="absolute right-4 top-4 inline-flex size-10 translate-y-1 items-center justify-center rounded-full border border-white/25 bg-white/15 text-white opacity-0 backdrop-blur-md transition duration-300 hover:bg-sun-400 hover:text-brand-950 group-hover:translate-y-0 group-hover:opacity-100" aria-label="Lihat foto {{ $item['title'] }}">
+                            <a href="{{ asset($item['image']) }}" target="_blank" rel="noopener noreferrer" class="absolute right-4 top-4 inline-flex size-10 translate-y-1 items-center justify-center rounded-full border border-white/25 bg-white/15 text-white opacity-0 backdrop-blur-md transition duration-300 hover:bg-sun-400 hover:text-brand-950 group-hover:translate-y-0 group-hover:opacity-100" aria-label="Lihat foto {{ $item['title'] }}">
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true">
                                     <path d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/>
                                 </svg>
@@ -567,7 +567,7 @@
                     <div class="mt-8 space-y-4">
                         @php
                             $contacts = [
-                                ['label' => 'Alamat', 'value' => 'Jl. Setiabudi, Medan, Sumatera Utara, Indonesia', 'icon' => 'M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z'],
+                                ['label' => 'Alamat', 'value' => 'Tj. Sari, Kota Medan, Sumatera Utara', 'icon' => 'M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z'],
                                 ['label' => 'Telepon / WhatsApp', 'value' => '+62 812-3456-7890', 'icon' => 'M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 0 1-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z'],
                                 ['label' => 'Email', 'value' => 'sunargo.medan@gmail.com', 'icon' => 'M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75'],
                                 ['label' => 'Jam Operasional', 'value' => 'Senin - Sabtu, 08.00 - 17.00 WIB', 'icon' => 'M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z'],
@@ -594,7 +594,7 @@
                     <div class="flex h-full flex-col overflow-hidden rounded-[2rem] border border-brand-100 bg-white p-3 shadow-xl shadow-brand-900/5">
                         <div class="relative flex-1 overflow-hidden rounded-[1.5rem] bg-brand-50">
                             <iframe
-                                src="https://www.google.com/maps?q=Setiabudi%2C%20Medan%2C%20Sumatera%20Utara&z=16&hl=id&output=embed"
+                                src="https://www.google.com/maps?q=3.5625923,98.6344111&z=17&hl=id&output=embed"
                                 title="Lokasi Sinar Utama Niaga Agro di Setiabudi, Medan"
                                 class="h-full min-h-[420px] w-full border-0"
                                 loading="lazy"
@@ -607,7 +607,7 @@
                                 <p class="text-sm font-bold text-brand-950">Lokasi Kami</p>
                                 <p class="mt-0.5 text-sm text-slate-600">Setiabudi, Medan, Sumatera Utara</p>
                             </div>
-                            <a href="https://www.google.com/maps/search/?api=1&query=Setiabudi%2C+Medan%2C+Sumatera+Utara" target="_blank" rel="noopener noreferrer" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-700 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-brand-700/20 transition hover:bg-brand-800">
+                            <a href="https://www.google.com/maps/search/?api=1&query=3.5625923,98.6344111" target="_blank" rel="noopener noreferrer" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-700 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-brand-700/20 transition hover:bg-brand-800">
                                 Buka di Google Maps
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-4" aria-hidden="true">
                                     <path fill-rule="evenodd" d="M4.25 5.5a.75.75 0 0 0-.75.75v8.5c0 .414.336.75.75.75h8.5a.75.75 0 0 0 .75-.75v-4a.75.75 0 0 1 1.5 0v4A2.25 2.25 0 0 1 12.75 17h-8.5A2.25 2.25 0 0 1 2 14.75v-8.5A2.25 2.25 0 0 1 4.25 4h5a.75.75 0 0 1 0 1.5h-5Z" clip-rule="evenodd"/>
